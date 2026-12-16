@@ -2,7 +2,8 @@
 import { useEffect,useRef,useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarDays,MapPin,Camera,MessageCircle,Clock3,Check,ChevronLeft,ChevronRight,ShieldCheck, List, ArrowUpRight, Copy } from 'lucide-react';
+import { CalendarDays,MapPin,Clock3,Check,ChevronLeft,ChevronRight,ShieldCheck, List, ArrowUpRight, Copy } from 'lucide-react';
+import { SocialIcon } from './social-icon';
 
 type Slot={minute:number;label:string};
 type Service={id:string;category:string;name:string;description:string;duration:number;priceCents:number|null};
@@ -14,7 +15,9 @@ const pretty=(date:string,options:Intl.DateTimeFormatOptions)=>new Intl.DateTime
 const displayTime=(m:number)=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 type Result<T> = { status: 'ready'; value: T } | { status: 'error' };
 type Receipt = { id: string; date: string; minute: number; service: string; status: 'pending' };
+const instagram = 'https://www.instagram.com/luaa_lashh/';
 const whatsapp = 'https://wa.me/5511920016687';
+const whatsappCatalog = 'https://wa.me/c/5511920016687';
 const localLabel = { espaco: 'Espaço da Luiza', domicilio: 'No meu endereço' };
 
 export default function Booking() {
@@ -143,7 +146,12 @@ export default function Booking() {
   <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header className="topbar"><Link className="brand" href="/" aria-label="Lua Lash — início"><span className="brand-moon">☾</span><span>Lua Lash</span></Link><a className="top-link" href="#agendar">Agendar horário</a></header>
   <main id="conteudo">
-   <section className="hero"><div className="hero-inner"><div className="hero-copy"><p className="eyebrow">BELEZA DO OLHAR · GUARULHOS</p><h1>O seu olhar,<br/><em>no seu tempo.</em></h1><p className="hero-text">Extensão de cílios com a Luiza. Escolha um horário online, envie seu pedido e aguarde a confirmação pelo WhatsApp informado.</p><nav className="quick-actions" aria-label="Acesso rápido"><a className="hero-cta" href="#agendar"><CalendarDays size={19}/> Agendar horário</a><a className="quick-link" href="#servicos"><List size={19}/> Ver procedimentos</a><a className="quick-link" href="https://wa.me/5511920016687" target="_blank" rel="noopener noreferrer"><MessageCircle size={19}/> Conversar no WhatsApp <ArrowUpRight size={16} className="external-icon" aria-hidden="true"/></a></nav><p className="hero-detail"><MapPin size={16}/> Atendimento no espaço da Luiza ou no seu endereço</p></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><Image className="hero-logo" src="/logo-lua-lash.jpg" width={469} height={469} priority alt="Logo Lua Lash com lua, olho e cílios em tons rosé e dourado"/><span className="sparkle sparkle-one">✦</span><span className="sparkle sparkle-two">✧</span></div></div></section>
+   <section className="hero"><div className="hero-inner"><div className="hero-copy"><p className="eyebrow">BELEZA DO OLHAR · GUARULHOS</p><h1>O seu olhar,<br/><em>no seu tempo.</em></h1><p className="hero-text">Extensão de cílios com a Luiza. Escolha um horário online, envie seu pedido e aguarde a confirmação pelo WhatsApp informado.</p><nav className="quick-actions social-hero" aria-label="Acesso rápido">
+     <a className="hero-cta" href="#agendar"><CalendarDays size={19} aria-hidden="true"/> Agendar horário</a>
+     <a className="quick-link quick-instagram" href={instagram} target="_blank" rel="noopener noreferrer"><SocialIcon name="instagram" size={19}/> Instagram <ArrowUpRight size={14} className="external-icon" aria-hidden="true"/></a>
+     <a className="quick-link quick-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer"><SocialIcon name="whatsapp" size={19}/> WhatsApp <ArrowUpRight size={14} className="external-icon" aria-hidden="true"/></a>
+     <a className="procedures-link" href="#servicos"><List size={16} aria-hidden="true"/> Ver procedimentos</a>
+    </nav><p className="hero-detail"><MapPin size={16}/> Atendimento no espaço da Luiza ou no seu endereço</p></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><Image className="hero-logo" src="/logo-lua-lash.jpg" width={469} height={469} priority alt="Logo Lua Lash com lua, olho e cílios em tons rosé e dourado"/><span className="sparkle sparkle-one">✦</span><span className="sparkle sparkle-two">✧</span></div></div></section>
    <section className="catalog-section" id="servicos"><div className="section-intro"><p className="eyebrow">CATÁLOGO LUA LASH</p><h2>Escolha o seu procedimento</h2><p>Conheça as opções disponíveis, veja a duração e selecione o atendimento que combina com você.</p></div><div className="service-list">{services.length?services.map(service=><button key={service.id} type="button" className={'service-card'+(serviceId===service.id?' selected':'')} aria-pressed={serviceId===service.id} disabled={submitting} onClick={()=>chooseService(service.id)}><span className="service-top"><span className="service-category">{service.category}</span><span className="service-check" aria-hidden="true">{serviceId===service.id?'✓':'○'}</span></span><strong>{service.name}</strong><span className="service-description">{service.description}</span><span className="service-meta"><span>{service.duration} min</span><b>{money(service.priceCents)}</b></span></button>):catalogResult?.status==='error'?<div className="feedback-card"><p role="alert">Não foi possível carregar os procedimentos.</p><button type="button" className="text-button" onClick={()=>setCatalogAttempt(x=>x+1)}>Recarregar catálogo</button></div>:catalogResult?.status==='ready'?<p className="muted">Nenhum procedimento disponível online. Consulte a Luiza pelo WhatsApp.</p>:<p className="muted" role="status">Carregando catálogo…</p>}</div></section>
    <section className="booking-section" id="agendar"><div className="section-intro"><p className="eyebrow">AGENDAMENTO ONLINE</p><h2>Seu momento começa aqui</h2><p>Após escolher o procedimento, selecione data, horário e onde prefere ser atendida. A Luiza recebe o pedido na agenda dela e confirma a disponibilidade.</p></div>
    <div className="booking-layout">
@@ -156,7 +164,7 @@ export default function Booking() {
       <div className="protocol"><span>Protocolo <strong>{success.id}</strong></span><button type="button" className="text-button" onClick={()=>copyProtocol(success.id)}><Copy size={16} aria-hidden="true"/>Copiar protocolo</button></div>
       <p className="copy-status" role="status">{copyStatus}</p>
       <div className="notice">O horário <strong>ainda não está confirmado</strong>. Aguarde o retorno da Luiza antes de se deslocar.</div>
-      <div className="receipt-actions"><a href={whatsapp+'?text='+encodeURIComponent('Olá, Luiza! Gostaria de saber sobre meu pedido '+success.id+'.')} target="_blank" rel="noopener noreferrer">Consultar pelo WhatsApp</a><button type="button" className="text-button" onClick={resetBooking}>Fazer outro pedido</button></div>
+      <div className="receipt-actions"><a href={whatsapp+'?text='+encodeURIComponent('Olá, Luiza! Gostaria de saber sobre meu pedido '+success.id+'.')} target="_blank" rel="noopener noreferrer"><SocialIcon name="whatsapp" size={15}/> Consultar pelo WhatsApp</a><button type="button" className="text-button" onClick={resetBooking}>Fazer outro pedido</button></div>
      </div>:
      <form onSubmit={submit} aria-busy={submitting}>
       <fieldset className="booking-fields" disabled={submitting}>
@@ -186,7 +194,7 @@ export default function Booking() {
       </fieldset>
      </form>}
     </div>
-    <aside className="aside"><div className="aside-panel"><span className="aside-icon"><Clock3 size={22}/></span><h3>Como funciona</h3><ol><li>Você escolhe o dia e horário livre.</li><li>A Luiza recebe seu pedido na agenda.</li><li>Ela confirma e combina os detalhes com você.</li></ol><p>O agendamento só está fechado depois da confirmação.</p></div><div className="aside-panel soft"><span className="aside-icon"><MessageCircle size={22}/></span><h3>Prefere conversar?</h3><p>Veja o catálogo ou tire suas dúvidas diretamente com a Luiza.</p><a href="https://wa.me/c/5511920016687" target="_blank" rel="noopener noreferrer">Ver catálogo no WhatsApp</a><a href="https://wa.me/5511920016687" target="_blank" rel="noopener noreferrer">Falar com a Luiza</a></div></aside>
+    <aside className="aside"><div className="aside-panel"><span className="aside-icon"><Clock3 size={22}/></span><h3>Como funciona</h3><ol><li>Você escolhe o dia e horário livre.</li><li>A Luiza recebe seu pedido na agenda.</li><li>Ela confirma e combina os detalhes com você.</li></ol><p>O agendamento só está fechado depois da confirmação.</p></div><div className="aside-panel soft"><span className="aside-icon"><SocialIcon name="whatsapp" size={22}/></span><h3>Prefere conversar?</h3><p>Veja o catálogo ou tire suas dúvidas diretamente com a Luiza.</p><a href={whatsappCatalog} target="_blank" rel="noopener noreferrer">Ver catálogo no WhatsApp</a><a href={whatsapp} target="_blank" rel="noopener noreferrer">Falar com a Luiza</a></div></aside>
    </div></section>
    <section className="booking-faq" id="duvidas" aria-labelledby="faq-title">
     <div className="section-intro"><p className="eyebrow">ANTES DO ATENDIMENTO</p><h2 id="faq-title">Dúvidas frequentes</h2></div>
@@ -196,6 +204,33 @@ export default function Booking() {
      <details><summary>Preciso remarcar ou cancelar. O que eu faço?</summary><p><a href={whatsapp} target="_blank" rel="noopener noreferrer">Fale com a Luiza pelo WhatsApp</a> e tenha seu protocolo em mãos, se já tiver recebido um.</p></details>
     </div>
    </section>
-  </main><footer className="site-footer"><div><strong>Lua Lash</strong><span>Realçando sua beleza através do olhar ✨</span></div><div><a href="https://www.instagram.com/luaa_lashh/" target="_blank" rel="noopener noreferrer"><Camera size={18}/> @luaa_lashh</a><span>Guarulhos · São Paulo</span></div><a className="admin-link" href="/admin">Área da Luiza</a></footer>
+   <section className="social-section" id="redes" aria-labelledby="social-title">
+    <div className="social-intro">
+     <p className="eyebrow">LUA LASH NAS REDES</p>
+     <h2 id="social-title">Veja de perto o trabalho da Luiza</h2>
+     <p>Conheça as publicações da Lua Lash ou fale direto com a Luiza para escolher seu procedimento.</p>
+    </div>
+    <div className="social-grid">
+     <a className="social-card social-card-instagram" href={instagram} target="_blank" rel="noopener noreferrer">
+      <span className="social-badge"><SocialIcon name="instagram" size={22}/></span><ArrowUpRight size={22} className="social-arrow" aria-hidden="true"/>
+      <span className="social-platform">INSTAGRAM</span><strong>@luaa_lashh</strong><span className="social-description">Ver publicações e trabalhos da Lua Lash</span>
+      <span className="social-action">Abrir Instagram <ArrowUpRight size={15} aria-hidden="true"/></span>
+     </a>
+     <a className="social-card social-card-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer">
+      <span className="social-badge"><SocialIcon name="whatsapp" size={22}/></span><ArrowUpRight size={22} className="social-arrow" aria-hidden="true"/>
+      <span className="social-platform">WHATSAPP</span><strong>Converse com a Luiza</strong><span className="social-description">Tire dúvidas sobre procedimentos e atendimento</span>
+      <span className="social-action">Abrir WhatsApp <ArrowUpRight size={15} aria-hidden="true"/></span>
+     </a>
+    </div>
+   </section>
+  </main>
+  <footer className="site-footer">
+   <div><strong>Lua Lash</strong><span>Realçando sua beleza através do olhar ✨</span></div>
+   <div><nav className="footer-social" aria-label="Redes sociais da Lua Lash">
+    <a href={instagram} target="_blank" rel="noopener noreferrer"><SocialIcon name="instagram" size={18}/> Instagram</a>
+    <a href={whatsapp} target="_blank" rel="noopener noreferrer"><SocialIcon name="whatsapp" size={18}/> WhatsApp</a>
+   </nav><span>Guarulhos · São Paulo</span></div>
+   <a className="admin-link" href="/admin">Área da Luiza</a>
+  </footer>
  </div>
 }
