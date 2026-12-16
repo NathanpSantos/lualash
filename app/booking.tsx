@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CalendarDays,MapPin,Clock3,Check,ChevronLeft,ChevronRight,ShieldCheck, List, ArrowUpRight, Copy } from 'lucide-react';
 import { SocialIcon } from './social-icon';
+import { LashStyles } from './lash-styles';
 
 type Slot={minute:number;label:string};
 type Service={id:string;category:string;name:string;description:string;duration:number;priceCents:number|null};
@@ -150,9 +151,10 @@ export default function Booking() {
      <a className="hero-cta" href="#agendar"><CalendarDays size={19} aria-hidden="true"/> Agendar horário</a>
      <a className="quick-link quick-instagram" href={instagram} target="_blank" rel="noopener noreferrer"><SocialIcon name="instagram" size={19}/> Instagram <ArrowUpRight size={14} className="external-icon" aria-hidden="true"/></a>
      <a className="quick-link quick-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer"><SocialIcon name="whatsapp" size={19}/> WhatsApp <ArrowUpRight size={14} className="external-icon" aria-hidden="true"/></a>
-     <a className="procedures-link" href="#servicos"><List size={16} aria-hidden="true"/> Ver procedimentos</a>
+     <div className="hero-text-links"><a className="procedures-link" href="#servicos"><List size={16} aria-hidden="true"/> Ver procedimentos</a><a className="procedures-link" href="#estilos">Ver estilos</a></div>
     </nav><p className="hero-detail"><MapPin size={16}/> Atendimento no espaço da Luiza ou no seu endereço</p></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><Image className="hero-logo" src="/logo-lua-lash.jpg" width={469} height={469} priority alt="Logo Lua Lash com lua, olho e cílios em tons rosé e dourado"/><span className="sparkle sparkle-one">✦</span><span className="sparkle sparkle-two">✧</span></div></div></section>
    <section className="catalog-section" id="servicos"><div className="section-intro"><p className="eyebrow">CATÁLOGO LUA LASH</p><h2>Escolha o seu procedimento</h2><p>Conheça as opções disponíveis, veja a duração e selecione o atendimento que combina com você.</p></div><div className="service-list">{services.length?services.map(service=><button key={service.id} type="button" className={'service-card'+(serviceId===service.id?' selected':'')} aria-pressed={serviceId===service.id} disabled={submitting} onClick={()=>chooseService(service.id)}><span className="service-top"><span className="service-category">{service.category}</span><span className="service-check" aria-hidden="true">{serviceId===service.id?'✓':'○'}</span></span><strong>{service.name}</strong><span className="service-description">{service.description}</span><span className="service-meta"><span>{service.duration} min</span><b>{money(service.priceCents)}</b></span></button>):catalogResult?.status==='error'?<div className="feedback-card"><p role="alert">Não foi possível carregar os procedimentos.</p><button type="button" className="text-button" onClick={()=>setCatalogAttempt(x=>x+1)}>Recarregar catálogo</button></div>:catalogResult?.status==='ready'?<p className="muted">Nenhum procedimento disponível online. Consulte a Luiza pelo WhatsApp.</p>:<p className="muted" role="status">Carregando catálogo…</p>}</div></section>
+   <LashStyles whatsapp={whatsapp}/>
    <section className="booking-section" id="agendar"><div className="section-intro"><p className="eyebrow">AGENDAMENTO ONLINE</p><h2>Seu momento começa aqui</h2><p>Após escolher o procedimento, selecione data, horário e onde prefere ser atendida. A Luiza recebe o pedido na agenda dela e confirma a disponibilidade.</p></div>
    <div className="booking-layout">
     <div className="booking-card">
