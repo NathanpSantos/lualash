@@ -35,7 +35,7 @@ try {
     const migration = await readFile(resolve(migrations, folder, 'migration.sql'), 'utf8');
     for (const statement of migration.split('--> statement-breakpoint').map(s => s.trim()).filter(Boolean)) await client.exec(statement);
   }
-  const { todaySP, weekday, reserve } = await import(url('lib/booking.ts'));
+  const { todaySP, weekday, reserve, getServices } = await import(url('lib/booking.ts'));
   const { POST } = await import(url('app/api/book/route.ts'));
   const { GET } = await import(url('app/api/availability/route.ts'));
   const nextWorkingDay = new Date(todaySP() + 'T12:00:00Z');
@@ -45,6 +45,19 @@ try {
     nextWorkingDay.setUTCDate(nextWorkingDay.getUTCDate() + 1);
   }
   const date = day();
+  const initialServices = await getServices();
+  const launchIds = ['efeito-kardashian', 'volume-brasileiro', 'efeito-fox', 'efeito-classico'];
+  for (const id of launchIds) {
+    const style = initialServices.find(s => s.id === id);
+    assert.ok(style && style.duration === 150 && style.priceCents === null, id);
+  }
+  assert.ok(initialServices.some(s => s.id === 'base-extension'));
+  const fx = await GET(new Request('http://localhost/api/availability?date=' + date + '&service=efeito-fox'));
+  const fxAvailability = await fx.json();
+  assert.equal(fx.status, 200);
+  assert.equal(fxAvailability.service.duration, 150);
+  assert.equal(fxAvailability.slots.at(-1)?.minute, 930, 'Com fechamento às 18h, o último início para 2h30 é 15h30.');
+  console.log('PASSOU: quatro estilos ativos, valor sob consulta e disponibilidade de 150 minutos.');
   const raceDay = new Date(date + 'T12:00:00Z');
   raceDay.setUTCDate(raceDay.getUTCDate() + 7);
   const raceDate = raceDay.toISOString().slice(0, 10);
@@ -82,6 +95,19 @@ try {
   const count = await client.query('SELECT count(*)::int AS total FROM appointments WHERE date = $1', [date]);
   assert.equal(count.rows[0].total, 2);
   console.log('PASSOU: 15:00–16:00 é aceito como pendente, sem agendamento fantasma às 14:30.');
+
+  const namedDate = new Date(date + 'T12:00:00Z');
+  namedDate.setUTCDate(namedDate.getUTCDate() + 14);
+  const bookedDay = namedDate.toISOString().slice(0, 10);
+  const named = await POST(new Request('http://localhost/api/book', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date: bookedDay, minute: 840, serviceId: 'efeito-fox', mode: 'espaco', name: 'Cliente teste', phone: '00000000004' })
+  }));
+  assert.equal(named.status, 201);
+  assert.equal((await named.json()).service, 'Efeito Fox');
+  const persisted = await client.query('SELECT minute FROM occupied_blocks WHERE date = $1 ORDER BY minute', [bookedDay]);
+  assert.deepEqual(persisted.rows.map(r => r.minute), [840, 870, 900, 930, 960]);
+  console.log('PASSOU: pedido Fox identifica a técnica e ocupa 2h30 sem afetar outros pedidos.');
 
   const hold = (id, startMinute) => reserve({
     id, date: raceDate, startMinute, endMinute: startMinute + 60,

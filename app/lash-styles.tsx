@@ -2,13 +2,18 @@ import { ArrowUpRight } from 'lucide-react';
 import { SocialIcon } from './social-icon';
 
 const styles = [
-  { name: 'Kardashian', highlightId: '18113477243213731', accent: 'rose' },
-  { name: 'Brasileiro', highlightId: '18113805044283358', accent: 'peach' },
-  { name: 'Fox', highlightId: '18126765923063442', accent: 'berry' },
-  { name: 'Clássico', highlightId: '18032791835878093', accent: 'sand' },
+  { name: 'Kardashian', serviceId: 'efeito-kardashian', highlightId: '18113477243213731', accent: 'rose' },
+  { name: 'Brasileiro', serviceId: 'volume-brasileiro', highlightId: '18113805044283358', accent: 'peach' },
+  { name: 'Fox', serviceId: 'efeito-fox', highlightId: '18126765923063442', accent: 'berry' },
+  { name: 'Clássico', serviceId: 'efeito-classico', highlightId: '18032791835878093', accent: 'sand' },
 ] as const;
 
-export function LashStyles({ whatsapp }: { whatsapp: string }) {
+export function LashStyles({ whatsapp, activeServiceIds, onSelect, disabled }: {
+  whatsapp: string;
+  activeServiceIds: string[];
+  onSelect: (id: string) => void;
+  disabled: boolean;
+}) {
   const guidance = whatsapp + '?text=' + encodeURIComponent('Oi, Luiza! Vi os estilos no site da Lua Lash e queria ajuda para escolher o que combina mais comigo.');
   return (
     <section className="lash-styles" id="estilos" aria-labelledby="lash-styles-title">
@@ -19,16 +24,18 @@ export function LashStyles({ whatsapp }: { whatsapp: string }) {
           <p>Compare os resultados nos Destaques da Lua Lash no Instagram. Se estiver em dúvida, a Luiza ajuda você a escolher.</p>
         </header>
         <ul className="lash-style-grid">
-          {styles.map(({ name, highlightId, accent }, index) => (
+          {styles.map(({ name, serviceId, highlightId, accent }, index) => (
             <li key={highlightId}>
-              <a className="lash-style-card" data-accent={accent}
-                href={`https://www.instagram.com/stories/highlights/${highlightId}/`}
-                target="_blank" rel="noopener noreferrer"
-                aria-label={`Ver o destaque ${name} no Instagram`}>
+              <div className="lash-style-card" data-accent={accent}>
                 <span className="lash-card-top" aria-hidden="true"><span>0{index + 1}</span><SocialIcon name="instagram" size={19} /></span>
                 <h3>{name}</h3>
-                <span className="lash-style-link">Ver destaque <ArrowUpRight size={15} aria-hidden="true" /></span>
-              </a>
+                <a className="lash-style-link" href={`https://www.instagram.com/stories/highlights/${highlightId}/`}
+                  target="_blank" rel="noopener noreferrer" aria-label={`Ver o destaque ${name} no Instagram`}>
+                  Ver destaque <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                {activeServiceIds.includes(serviceId) && <button type="button" className="lash-style-select" disabled={disabled}
+                  aria-label={`Escolher ${name} na agenda`} onClick={() => onSelect(serviceId)}>Escolher na agenda</button>}
+              </div>
             </li>
           ))}
         </ul>

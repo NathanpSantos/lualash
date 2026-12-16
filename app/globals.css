@@ -99,3 +99,7 @@
 @media(max-width:800px){.social-hero .hero-text-links{justify-content:center}.lash-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.lash-styles{padding:0 16px}.lash-styles-inner{border-radius:17px}.lash-style-card{min-height:128px;padding:11px}.lash-style-grid{gap:8px}.lash-style-actions{gap:3px 15px}.social-hero .hero-text-links{gap:2px 12px}}
 @media(prefers-reduced-motion:reduce){.lash-style-card{transition:none}.lash-style-card:hover{transform:none}}
+
+.lash-style-select{margin:5px 0 0;padding:6px 7px;min-height:44px;text-align:center;font:inherit;font-size:13px;font-weight:800;color:var(--card-ink);background:#fffc;border:1px solid var(--card-border);border-radius:9px;cursor:pointer}
+.lash-style-select:hover{background:#fff}
+.lash-style-select:disabled{opacity:.65;cursor:default}
