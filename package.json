@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "test:booking": "node tests/booking-overlap.mjs ."
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
