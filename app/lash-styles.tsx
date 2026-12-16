@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { SocialIcon } from './social-icon';
+import { LashIllustration } from './lash-illustration';
 
 const styles = [
   { name: 'Kardashian', serviceId: 'efeito-kardashian', highlightId: '18113477243213731', accent: 'rose' },
@@ -21,7 +22,7 @@ export function LashStyles({ whatsapp, activeServiceIds, onSelect, disabled }: {
         <header className="lash-styles-intro">
           <p className="eyebrow">TRABALHOS DA LUIZA</p>
           <h2 id="lash-styles-title">Encontre seu estilo de cílios</h2>
-          <p>Compare os resultados nos Destaques da Lua Lash no Instagram. Se estiver em dúvida, a Luiza ajuda você a escolher.</p>
+          <p>Compare os estilos e veja mais exemplos nos Destaques da Lua Lash. Se estiver em dúvida, a Luiza ajuda você a escolher.</p>
         </header>
         <ul className="lash-style-grid">
           {styles.map(({ name, serviceId, highlightId, accent }, index) => (
@@ -29,6 +30,7 @@ export function LashStyles({ whatsapp, activeServiceIds, onSelect, disabled }: {
               <div className="lash-style-card" data-accent={accent}>
                 <span className="lash-card-top" aria-hidden="true"><span>0{index + 1}</span><SocialIcon name="instagram" size={19} /></span>
                 <h3>{name}</h3>
+                <LashIllustration accent={accent} />
                 <a className="lash-style-link" href={`https://www.instagram.com/stories/highlights/${highlightId}/`}
                   target="_blank" rel="noopener noreferrer" aria-label={`Ver o destaque ${name} no Instagram`}>
                   Ver destaque <ArrowUpRight size={15} aria-hidden="true" />
@@ -39,6 +41,7 @@ export function LashStyles({ whatsapp, activeServiceIds, onSelect, disabled }: {
             </li>
           ))}
         </ul>
+        <p className="lash-drawing-note">Ilustrações de referência, não fotos de resultados. O efeito pode variar conforme o formato dos olhos e os cílios naturais.</p>
         <div className="lash-style-actions">
           <a className="lash-guidance" href={guidance} target="_blank" rel="noopener noreferrer">
             <SocialIcon name="whatsapp" size={18} /> Pedir ajuda para escolher
