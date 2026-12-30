@@ -14,7 +14,8 @@ const client = new PGlite();
 const dbKey = Symbol.for('lualash.test-db');
 const dependencies = new URL('package.json', import.meta.url).href;
 const dbModule = 'data:text/javascript,' + encodeURIComponent("export const db = globalThis[Symbol.for('lualash.test-db')];");
-const identityModule = 'data:text/javascript,' + encodeURIComponent("export function getUser(){throw new Error('Login não faz parte deste teste');}");
+const identityKey = Symbol.for('lualash.test-user');
+const identityModule = 'data:text/javascript,' + encodeURIComponent("export function getUser(){return globalThis[Symbol.for('lualash.test-user')] ?? null;}");
 const hooks = registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === '@/db') return { url: dbModule, shortCircuit: true };
@@ -38,6 +39,8 @@ try {
   const { todaySP, weekday, reserve, getServices } = await import(url('lib/booking.ts'));
   const { POST } = await import(url('app/api/book/route.ts'));
   const { GET } = await import(url('app/api/availability/route.ts'));
+  const { GET: getAdminAppointments } = await import(url('app/api/admin/appointments/route.ts'));
+  const { bookingProtocol } = await import(url('lib/protocol.ts'));
   const nextWorkingDay = new Date(todaySP() + 'T12:00:00Z');
   nextWorkingDay.setUTCDate(nextWorkingDay.getUTCDate() + 1);
   const day = () => nextWorkingDay.toISOString().slice(0, 10);
@@ -79,7 +82,9 @@ try {
   assert.ok((await slots()).includes(840), '14:00 deve começar disponível');
   const first = await book(840, '00000000001');
   assert.equal(first.status, 201);
-  assert.equal((await first.json()).status, 'pending');
+  const receipt = await first.json();
+  assert.equal(receipt.status, 'pending');
+  assert.match(receipt.id, /^[A-F0-9]{8}$/);
   console.log('PASSOU: 14:00–15:00 recebe protocolo e fica pendente.');
 
   const after = await slots();
@@ -95,6 +100,16 @@ try {
   const count = await client.query('SELECT count(*)::int AS total FROM appointments WHERE date = $1', [date]);
   assert.equal(count.rows[0].total, 2);
   console.log('PASSOU: 15:00–16:00 é aceito como pendente, sem agendamento fantasma às 14:30.');
+
+  const adminRequest = () => new Request('http://localhost/api/admin/appointments?from=' + date);
+  assert.equal((await getAdminAppointments(adminRequest())).status, 403);
+  globalThis[identityKey] = { email: 'teste@example.invalid', roles: ['admin'] };
+  const adminResponse = await getAdminAppointments(adminRequest());
+  assert.equal(adminResponse.status, 200);
+  const { appointments: staffAppointments } = await adminResponse.json();
+  assert.equal(bookingProtocol(staffAppointments.find(a => a.start_minute === 840).id), receipt.id);
+  delete globalThis[identityKey];
+  console.log('PASSOU: a agenda autorizada exibe o mesmo protocolo do recibo; acesso anônimo negado.');
 
   const namedDate = new Date(date + 'T12:00:00Z');
   namedDate.setUTCDate(namedDate.getUTCDate() + 14);
@@ -128,5 +143,6 @@ try {
 } finally {
   hooks.deregister();
   delete globalThis[dbKey];
+  delete globalThis[identityKey];
   await client.close();
 }
