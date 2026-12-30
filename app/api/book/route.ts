@@ -1,3 +1,4 @@
+import { bookingProtocol } from '@/lib/protocol';
 import { available,dateInRange,fail,getSettings,getServiceById,recentBookings,reserve } from '@/lib/booking';
 export const dynamic='force-dynamic';
 export async function POST(request:Request) {
@@ -15,5 +16,5 @@ export async function POST(request:Request) {
  try {
   await reserve({id,date,startMinute:start,endMinute:start+service.duration,serviceName:service.name,mode,customerName:name,phone,neighborhood:neighborhood||null,status:'pending',createdAt:created});
  } catch {return fail('Esse horário acabou de ficar indisponível. Escolha outro.',409);}
- return Response.json({id:id.slice(0,8).toUpperCase(),status:'pending',date,minute:start,service:service.name},{status:201,headers:{'Cache-Control':'no-store'}});
+ return Response.json({id:bookingProtocol(id),status:'pending',date,minute:start,service:service.name},{status:201,headers:{'Cache-Control':'no-store'}});
 }
